@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HVAC ProConnect · Clickable MVP Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g9:#0d4a24;--g8:#14652f;--g7:#1a7a3a;--g6:#1f8f45;--g5:#2aa556;--g1:#e7f5ec;--g0:#f2faf5;
+  --ink:#16201a;--ink2:#4b5a51;--ink3:#7c8a82;--line:#e3e9e5;--bg:#f4f6f5;--card:#fff;
+  --amber:#c77700;--amber1:#fff4e0;--red:#d33b2c;--blue:#2463c9;--blue1:#e9f0fc;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:#e9eeeb;-webkit-font-smoothing:antialiased;font-size:14px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+.topbar{display:flex;align-items:center;gap:14px;padding:12px 22px;background:var(--g9);color:#fff;position:sticky;top:0;z-index:50}
+.topbar .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.2px}
+.topbar .tag{font-size:11px;font-weight:600;background:rgba(255,255,255,.14);padding:4px 9px;border-radius:99px}
+.topbar .sp{flex:1}
+.topbar .hint{font-size:12px;opacity:.8}
+.tabs{display:none;gap:4px;background:rgba(255,255,255,.12);padding:3px;border-radius:10px}
+.tabs button{padding:7px 12px;border-radius:8px;font-size:12px;font-weight:600;color:#fff;opacity:.8}
+.tabs button.on{background:#fff;color:var(--g9);opacity:1}
+.stage{display:grid;grid-template-columns:400px 1fr;gap:26px;padding:24px;max-width:1500px;margin:0 auto;align-items:start}
+.col-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--ink2);margin:0 0 10px 6px;display:flex;align-items:center;gap:8px}
+.col-title .dot{width:8px;height:8px;border-radius:50%;background:var(--g5)}
+/* phone */
+.phone{width:390px;height:812px;background:#111;border-radius:52px;padding:12px;box-shadow:0 30px 60px -20px rgba(13,74,36,.35),0 0 0 2px #2a2a2a inset;position:sticky;top:76px}
+.screen{width:100%;height:100%;background:var(--bg);border-radius:41px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.status{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 32px;font-size:14px;font-weight:600;color:#fff;background:var(--g7)}
+.status.light{background:#fff;color:var(--ink)}
+.status .ic{display:flex;gap:5px;align-items:center}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#111;border-radius:20px;z-index:5}
+.appbar{flex:none;background:var(--g7);color:#fff;display:flex;align-items:center;gap:8px;padding:6px 14px 14px;min-height:52px}
+.appbar h1{font-size:17px;font-weight:700;flex:1;text-align:center;letter-spacing:-.2px}
+.appbar .ab-btn{width:34px;height:34px;display:grid;place-items:center;border-radius:10px}
+.appbar .ab-btn:hover{background:rgba(255,255,255,.12)}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.pad{padding:14px}
+.navbar{flex:none;height:78px;background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 6px 22px}
+.navbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--ink3);position:relative}
+.navbar button.on{color:var(--g7)}
+.badge{position:absolute;top:-3px;right:18px;background:var(--red);color:#fff;font-size:9.5px;font-weight:700;min-width:16px;height:16px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.card{background:var(--card);border-radius:var(--r);border:1px solid var(--line)}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 8px;font-weight:700;font-size:15px}
+.sec-h a,.link{color:var(--g7);font-size:12.5px;font-weight:600;cursor:pointer}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 16px;border-radius:12px;background:var(--g7);color:#fff;font-weight:700;font-size:15px;transition:.15s}
+.btn:hover{background:var(--g8)}
+.btn:disabled{background:#b9c7bf;cursor:not-allowed}
+.btn.out{background:#fff;color:var(--g8);border:1.5px solid var(--g7)}
+.btn.out:hover{background:var(--g0)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px;width:auto}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--g1);color:var(--g8)}
+.chip.amber{background:var(--amber1);color:var(--amber)}
+.chip.blue{background:var(--blue1);color:var(--blue)}
+.chip.grey{background:#eef1ef;color:var(--ink2)}
+.chip.red{background:#fde9e7;color:var(--red)}
+.muted{color:var(--ink2)}.small{font-size:12px}.xs{font-size:11px}.b{font-weight:700}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.field{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 12px;outline:none}
+.field:focus{border-color:var(--g5);box-shadow:0 0 0 3px rgba(42,165,86,.15)}
+label.lbl{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin:12px 2px 6px}
+.thumb{width:52px;height:52px;border-radius:11px;background:var(--g0);display:grid;place-items:center;flex:none;border:1px solid var(--line)}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.qty button{width:28px;height:28px;font-size:16px;color:var(--g8);font-weight:700}
+.qty button:hover{background:var(--g0)}
+.qty span{min-width:34px;text-align:center;font-weight:700;font-size:13px;border-left:1px solid var(--line);border-right:1px solid var(--line);line-height:28px}
+.list-item{display:flex;gap:12px;align-items:center;padding:12px;border-bottom:1px solid var(--line)}
+.list-item:last-child{border-bottom:0}
+.tile{padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;font-size:13.5px;text-align:center;position:relative;cursor:pointer;transition:.15s}
+.tile:hover{border-color:var(--g5);transform:translateY(-1px)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hero{margin:0;padding:18px 16px;background:linear-gradient(120deg,#eaf6ee,#d8eee0);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.hero h2{font-size:21px;letter-spacing:-.4px;line-height:1.2}
+.seg{display:flex;background:#eef1ef;border-radius:11px;padding:3px}
+.seg button{flex:1;padding:9px;border-radius:9px;font-weight:600;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--g7);color:#fff}
+.check{width:24px;height:24px;border-radius:50%;border:2px solid #c5d0c9;display:grid;place-items:center;flex:none}
+.check.on{background:var(--g5);border-color:var(--g5)}
+.sup-logo{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex:none}
+.toast{position:absolute;left:14px;right:14px;bottom:92px;background:var(--ink);color:#fff;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:500;display:flex;gap:10px;align-items:center;transform:translateY(20px);opacity:0;transition:.25s;pointer-events:none;z-index:20}
+.toast.show{transform:none;opacity:1}
+.bubble{max-width:78%;padding:10px 12px;border-radius:14px;font-size:13.5px;line-height:1.4;margin:4px 0}
+.bubble.them{background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.bubble.me{background:var(--g1);margin-left:auto;border-bottom-right-radius:4px}
+.time{font-size:10.5px;color:var(--ink3);margin:2px 4px 8px}
+.tl{position:relative;padding-left:28px}
+.tl .st{position:relative;padding-bottom:16px}
+.tl .st:before{content:"";position:absolute;left:-19px;top:20px;bottom:-2px;width:2px;background:var(--line)}
+.tl .st:last-child:before{display:none}
+.tl .st.done:before{background:var(--g5)}
+.tl .st i{position:absolute;left:-28px;top:0;width:20px;height:20px;border-radius:50%;border:2px solid #c5d0c9;background:#fff;display:grid;place-items:center}
+.tl .st.done i{background:var(--g5);border-color:var(--g5)}
+.scan{position:relative;height:210px;border-radius:16px;overflow:hidden;background:#2b3330;display:grid;place-items:center}
+.scan .corner{position:absolute;width:30px;height:30px;border:3px solid #fff}
+.scan .c1{top:14px;left:14px;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
+.scan .c2{top:14px;right:14px;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+.scan .c3{bottom:14px;left:14px;border-right:0;border-top:0;border-radius:0 0 0 6px}
+.scan .c4{bottom:14px;right:14px;border-left:0;border-top:0;border-radius:0 0 6px 0}
+.scan .beam{position:absolute;left:10%;right:10%;height:2px;background:#5ff08d;box-shadow:0 0 14px #5ff08d;top:20%;animation:beam 1.4s ease-in-out infinite alternate}
+@keyframes beam{to{top:80%}}
+.samples{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.samples button{height:84px;border-radius:12px;background:#fff;border:1.5px solid var(--line);display:grid;place-items:center}
+.samples button.on{border-color:var(--g5);box-shadow:0 0 0 3px rgba(42,165,86,.15)}
+.ai-card{border:1.5px solid var(--g5);background:linear-gradient(180deg,#f4fbf6,#fff)}
+.conf{height:6px;border-radius:4px;background:#e4ece7;overflow:hidden}
+.conf b{display:block;height:100%;background:var(--g5)}
+.qcol{flex:1;padding:12px 8px;text-align:center;border-radius:12px;border:1.5px solid var(--line);background:#fff}
+.qcol.best{border-color:var(--g5);background:var(--g0)}
+.qcol.sel{box-shadow:0 0 0 3px rgba(42,165,86,.25);border-color:var(--g6)}
+.login-bg{height:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,#fff 0%,#eef7f1 55%,#cfe8d8 100%);padding:40px 26px 30px}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+.spin.dk{border-color:#cfe3d6;border-top-color:var(--g6)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.fade{animation:fd .22s ease}
+@keyframes fd{from{opacity:0;transform:translateY(6px)}}
+/* dashboard */
+.dash{background:#fff;border-radius:18px;box-shadow:0 30px 60px -30px rgba(13,74,36,.3);overflow:hidden;display:grid;grid-template-columns:220px 1fr;min-height:812px;border:1px solid var(--line)}
+.side{background:var(--g9);color:#cfe3d6;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.side .logo{display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:15px;padding:4px 8px 18px}
+.side button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-weight:600;font-size:13.5px;text-align:left;position:relative}
+.side button:hover{background:rgba(255,255,255,.07)}
+.side button.on{background:rgba(255,255,255,.13);color:#fff}
+.side .cnt{margin-left:auto;background:var(--g5);color:#fff;font-size:11px;border-radius:9px;padding:1px 7px}
+.side .who{margin-top:auto;padding:12px;background:rgba(255,255,255,.07);border-radius:12px;font-size:12px}
+.side .who select{width:100%;margin-top:6px;background:#0a3a1c;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:7px}
+.main{padding:22px 26px;background:#fafbfa;overflow:auto;max-height:860px}
+.main h2{font-size:20px;letter-spacing:-.3px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.kpi{padding:14px 16px}
+.kpi .v{font-size:24px;font-weight:800;letter-spacing:-.5px;margin-top:4px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line);background:#fafbfa}
+td{padding:12px;border-bottom:1px solid var(--line);font-size:13.5px}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--g0)}
+tr.new td{background:#fffaf0}
+.price-in{width:110px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;text-align:right;outline:none}
+.price-in:focus{border-color:var(--g5)}
+.empty{padding:40px;text-align:center;color:var(--ink3)}
+.pulse{animation:pl 1.2s ease 3}
+@keyframes pl{50%{box-shadow:0 0 0 6px rgba(42,165,86,.25)}}
+.guide{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fff;border:1px dashed var(--g5);font-size:12.5px;color:var(--ink2);display:flex;gap:10px;align-items:center}
+.guide b{color:var(--g8)}
+@media (max-width:1100px){
+  .tabs{display:flex}.topbar .hint{display:none}
+  .stage{grid-template-columns:1fr;padding:14px;justify-items:center}
+  .stage>div{width:100%;display:flex;flex-direction:column;align-items:center}
+  .stage>div.hide{display:none}
+  .phone{position:static}
+  .dash{width:100%;grid-template-columns:1fr}
+  .side{flex-direction:row;overflow-x:auto;padding:10px}
+  .side .logo,.side .who{display:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .col-title{align-self:flex-start}
+}
+@media (max-width:440px){
+  .topbar{padding:10px 12px}.topbar .tag{display:none}
+  .phone{width:100%;height:calc(100vh - 120px);min-height:640px;padding:0;border-radius:0;box-shadow:none;background:none}
+  .screen{border-radius:16px}.notch{display:none}
+  .stage{padding:8px}
+  .main{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 32 32"><path d="M16 3 3 13v2h3v13h20V15h3v-2z" fill="#2aa556"/><path d="M16 10v13M10.4 13.2l11.2 6.6M21.6 13.2l-11.2 6.6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>HVAC ProConnect</div>
+  <span class="tag">Clickable MVP prototype</span>
+  <div class="sp"></div>
+  <span class="hint">Contractor app and supplier dashboard share live demo data. Send an RFQ on the phone and watch it land on the right.</span>
+  <div class="tabs"><button class="on" data-tab="app">Contractor app</button><button data-tab="dash">Supplier dashboard</button></div>
+</div>
+
+<div class="stage">
+  <div id="colApp">
+    <div class="col-title"><span class="dot"></span>Contractor mobile app · React Native</div>
+    <div class="phone"><div class="screen" id="screen"><div class="notch"></div></div></div>
+  </div>
+  <div id="colDash">
+    <div class="col-title"><span class="dot" style="background:#2463c9"></span>Supplier web dashboard · React</div>
+    <div class="dash" id="dash"></div>
+  </div>
+</div>
+
+<script>
+/* ---------------- icons ---------------- */
+const I={
+ back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+ menu:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+ bell:'<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2Zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>',
+ home:'<svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>',
+ jobs:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M9 3h6v3H9zM8 11h8M8 15h5"/></svg>',
+ search:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>',
+ chat:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01" stroke-width="3" stroke-linecap="round"/></svg>',
+ orders:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>',
+ plus:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ x:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ check:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+ arrow:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+ camera:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ tag:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',
+ spark:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>',
+ send:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21.5 12 3 3.5v6.6l12 1.9-12 1.9z"/></svg>',
+ clip:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m20 11.5-8.2 8.2a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>',
+ cal:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+ inbox:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 13h5l1.5 3h5L16 13h5M5 4h14l2 9v7H3v-7z"/></svg>',
+ box:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5"/></svg>',
+ grid:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>',
+ phoneic:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M2 17h3v4H2zM7 13h3v8H7zM12 9h3v12h-3zM17 5h3v16h-3z"/></svg>',
+ batt:'<svg width="25" height="13" viewBox="0 0 26 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2.5" y="2.5" width="18" height="8" rx="2" fill="currentColor"/><rect x="23.5" y="4" width="2" height="5" rx="1" fill="currentColor" opacity=".5"/></svg>'
+};
+/* part pictograms */
+const P={
+ txv:c=>`<svg width="${c}" height="${c}" viewBox="0 0 48 48"><rect x="20" y="4" width="8" height="10" rx="2" fill="#c9a24a"/><circle cx="24" cy="6" r="5" fill="#d9b55a"/><rect x="16" y="14" width="16" height="16" rx="4" fill="#b88a2e"/><rect x="4" y="19" width="12" height="6" rx="2" fill="#c98f50"/><rect x="32" y="19" width="12" height="6" rx="2" fill="#c98f50"/><rect x="21" y="30" width="6" height="14" rx="2" fill="#c98f50"/><circle cx="24" cy="22" r="3" fill="#8f6a22"/></svg>`,
+ pipe:c=>`<svg width="${c}" height="${c}" viewBox="0 0 48 48"><g transform="rotate(-25 24 24)"><rect x="2" y="12" width="44" height="7" rx="3.5" fill="#d2763d"/><rect x="2" y="21" width="44" height="7" rx="3.5" fill="#c3672f"/><rect x="2" y="30" width="44" height="7" rx="3.5" fill="#dd8650"/><ellipse cx="46" cy="15.5" rx="2" ry="3.5" fill="#8a3f16"/><ellipse cx="46" cy="24.5" rx="2" ry="3.5" fill="#8a3f16"/><ellipse cx="46" cy="33.5" rx="2" ry="3.5" fill="#8a3f16"/></g></svg>`,
+ elbow:c=>`<svg width="${c}" height="${c}" viewBox="0 0 48 48"><path d="M10 44V24a14 14 0 0 1 14-14h20" fill="none" stroke="#c96a32" stroke-width="12"/><path d="M10 44V24a14 14 0 0 1 14-14h20" fill="none" stroke="#e08a52" stroke-width="5" opacity=".6"/><rect x="2" y="38" width="16" height="7" rx="2" fill="#a9541f"/><rect x="38" y="2" width="7" height="16" rx="2" fill="#a9541f"/></svg>`,
+ cap:c=>`<svg width="${c}" height="${c}" viewBox="0 0 48 48"><rect x="12" y="10" width="24" height="34" rx="11" fill="#9aa7b0"/><rect x="12" y="10" width="24" height="9" rx="4.5" fill="#bfc9cf"/><rect x="16" y="4" width="4" height="8" fill="#c9a24a"/><rect x="22" y="4" width="4" height="8" fill="#c9a24a"/><rect x="28" y="4" width="4" height="8" fill="#c9a24a"/><rect x="15" y="25" width="18" height="10" rx="2" fill="#fff" opacity=".8"/></svg>`,
+ filter:c=>`<svg width="${c}" height="${c}" viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="32" rx="3" fill="#e9e3d2" stroke="#b9ad8b" stroke-width="3"/><path d="M12 12v24M18 12v24M24 12v24M30 12v24M36 12v24" stroke="#cfc5a6" stroke-width="2.5"/></svg>`,
+ tstat:c=>`<svg width="${c}" height="${c}" viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="9" fill="#2b3330"/><circle cx="24" cy="24" r="11" fill="none" stroke="#5ff08d" stroke-width="3"/><text x="24" y="28.5" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Inter">72°</text></svg>`,
+ condenser:c=>`<svg width="${c}" height="${c}" viewBox="0 0 48 48"><rect x="5" y="9" width="38" height="33" rx="3" fill="#cfd6d2"/><rect x="5" y="9" width="38" height="5" fill="#b4bdb8"/><circle cx="24" cy="28" r="10" fill="#89948e"/><path d="M24 18v20M14 28h20M17 21l14 14M31 21 17 35" stroke="#cfd6d2" stroke-width="1.6"/><circle cx="24" cy="28" r="2.5" fill="#3b4440"/></svg>`
+};
+const ICONS={txv:'txv',pipe:'pipe',elbow:'elbow',cap:'cap',filter:'filter',tstat:'tstat',condenser:'condenser'};
+
+/* ---------------- data ---------------- */
+const SUP=[
+ {id:'pac',name:'Pacific HVAC Supply',type:'HVAC Distributor',branch:'Los Angeles Branch',color:'#1f6fd1',ini:'PH'},
+ {id:'wst',name:'Westline Refrigeration',type:'Refrigeration Wholesale',branch:'Burbank Branch',color:'#13345e',ini:'WR'},
+ {id:'sum',name:'Summit Wholesale',type:'HVAC & Plumbing Distributor',branch:'Pasadena Branch',color:'#2a9bd8',ini:'SW'},
+ {id:'cap',name:'Capitol Parts House',type:'Parts Shop',branch:'Glendale',color:'#7a3fc4',ini:'CP'}
+];
+const sup=id=>SUP.find(s=>s.id===id);
+const CATALOG=[
+ {name:'TXV Valve',detail:'Thermostatic expansion valve, R-410A, 5 ton',pn:'TXV-410-5T',icon:'txv',unit:'Each',price:186},
+ {name:'Copper Pipe 3/8"',detail:'Type L, soft coil',pn:'CU-L-038',icon:'pipe',unit:'Feet',price:2.9},
+ {name:'Copper Pipe 7/8"',detail:'Type L, hard drawn',pn:'CU-L-078',icon:'pipe',unit:'Feet',price:7.4},
+ {name:'Elbow 7/8" 90°',detail:'Copper sweat fitting',pn:'EL-078-90',icon:'elbow',unit:'Each',price:6.2},
+ {name:'Run Capacitor 45/5 MFD',detail:'Dual run, 440V, round',pn:'CAP-455-440',icon:'cap',unit:'Each',price:24},
+ {name:'Filter Drier 3/8" Flare',detail:'Liquid line, bi-flow',pn:'FD-038-BF',icon:'filter',unit:'Each',price:19},
+ {name:'Smart Thermostat',detail:'Wi-Fi, 2H/2C, C-wire',pn:'TS-WIFI-22',icon:'tstat',unit:'Each',price:139}
+];
+let S={
+ user:null, stack:['login'], tab:'home',
+ jobs:[
+  {id:'j1',name:'Smith Residence',addr:'123 Main St, Los Angeles, CA',desc:'5-ton condenser & coil replacement',status:'Materials pending',img:'condenser',
+   mats:[{name:'TXV Valve',detail:'Part number to confirm',pn:'',icon:'txv',qty:2,unit:'Each'},{name:'Copper Pipe 3/8"',detail:'Type L',pn:'CU-L-038',icon:'pipe',qty:101,unit:'Feet'},{name:'Elbow 7/8" 90°',detail:'Custom material',pn:'EL-078-90',icon:'elbow',qty:9,unit:'Each'}]},
+  {id:'j2',name:'Garcia Dental Office',addr:'48 Oak Ave, Pasadena, CA',desc:'Rooftop unit service',status:'Ordered',img:'condenser',mats:[{name:'Run Capacitor 45/5 MFD',detail:'Dual run, 440V',pn:'CAP-455-440',icon:'cap',qty:2,unit:'Each'},{name:'Filter Drier 3/8" Flare',detail:'Bi-flow',pn:'FD-038-BF',icon:'filter',qty:1,unit:'Each'}]},
+  {id:'j3',name:'Lee Apartments #4B',addr:'900 Sunset Blvd, LA, CA',desc:'Thermostat upgrade',status:'Draft',img:'tstat',mats:[]}
+ ],
+ rfqs:[
+  {id:1000,jobId:'j2',mats:null,sups:['pac','wst','sum'],ful:'Pickup',need:'Nov 26, 2026',note:'Need today if possible.',status:'Ordered',sent:'Nov 25, 8:40 AM',
+   quotes:{pac:{lines:[23.5,18],avail:'Today',note:'',at:'Nov 25, 9:05 AM'},wst:{lines:[25,19.5],avail:'Tomorrow',note:'',at:'Nov 25, 9:30 AM'},sum:{lines:[22,17.5],avail:'Today',note:'Both in stock at Pasadena.',at:'Nov 25, 9:12 AM'}},accepted:'sum'}
+ ],
+ chats:{'1000-sum':[{f:'them',t:'Both parts are on the shelf at Pasadena. Ready in 30 min.',at:'9:14 AM'},{f:'me',t:'Perfect, picking up at 11.',at:'9:16 AM'}]},
+ orders:[{po:4566,rfq:1000,sup:'sum',total:62,status:3,times:['Nov 25, 8:40 AM','Nov 25, 9:12 AM','Nov 25, 9:20 AM','Nov 25, 10:05 AM'],ful:'Pickup'}],
+ draft:null, ai:{mode:'photo',sample:0,state:'idle',q:''}, compareSel:null, chatKey:null, unread:0,
+ dash:{as:'pac',view:'inbox',open:null}
+};
+S.rfqs[0].mats=S.jobs[1].mats.map(m=>({...m}));
+let nextRfq=1001,nextPo=4567,lastV=null,lastD=null;
+
+/* ---------------- helpers ---------------- */
+const $=s=>document.querySelector(s);
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const nowT=()=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const nowD=()=>'Nov 27, '+nowT();
+const job=id=>S.jobs.find(j=>j.id===id);
+const rfq=id=>S.rfqs.find(r=>r.id===id);
+const total=(r,sid)=>{const q=r.quotes[sid];if(!q)return null;return r.mats.reduce((a,m,i)=>a+(q.lines[i]||0)*m.qty,0)};
+function supLogo(s,sz=40){return `<div class="sup-logo" style="background:${s.color};width:${sz}px;height:${sz}px;font-size:${sz*.34}px">${s.ini}</div>`}
+function thumb(icon,sz=52){return `<div class="thumb" style="width:${sz}px;height:${sz}px">${P[icon]?P[icon](sz*.72):''}</div>`}
+function go(v,push=true){if(push)S.stack.push(v);else S.stack[S.stack.length-1]=v;render()}
+function back(){if(S.stack.length>1)S.stack.pop();render()}
+function tabTo(t){S.tab=t;S.stack=[t];if(t==='chat')S.unread=0;render()}
+let toastT;
+function toast(msg){const t=$('#toast');if(!t)return;t.innerHTML=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+
+/* ---------------- phone shell ---------------- */
+function statusBar(light){return `<div class="status ${light?'light':''}"><span>9:41</span><span class="ic">${I.phoneic}<svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.5c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .7 10.4 10.4 0 0 0 .8 3.6L2 4.9a8.6 8.6 0 0 1 6-2.4Zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.3-1.3A6.7 6.7 0 0 0 8 4.3a6.7 6.7 0 0 0-4.7 1.8l1.3 1.3c.9-.8 2.1-1.3 3.4-1.3ZM8 9.6l-1.9 1.9L8 13.4l1.9-1.9z"/></svg>${I.batt}</span></div>`}
+function appbar(title,opts={}){return `<div class="appbar">${opts.menu?`<span class="ab-btn">${I.menu}</span>`:`<button class="ab-btn" onclick="back()">${I.back}</button>`}<h1>${title}</h1>${opts.right||'<span class="ab-btn"></span>'}</div>`}
+function navbar(){const n=[['home','Home',I.home],['jobs','Jobs',I.jobs],['search','AI Search',I.search],['chat','Chat',I.chat],['orders','Orders',I.orders]];
+ return `<div class="navbar">${n.map(([k,l,ic])=>`<button class="${S.tab===k?'on':''}" onclick="tabTo('${k}')">${ic}${l}${k==='chat'&&S.unread?`<span class="badge">${S.unread}</span>`:''}</button>`).join('')}</div>`}
+
+function render(){
+ const v=S.stack[S.stack.length-1];
+ const scr=$('#screen');
+ let html='';
+ const R=Views[v]||Views.home;
+ const out=R();
+ html=`<div class="notch"></div>${statusBar(out.light)}${out.bar||''}<div class="view ${v!==lastV?'fade':''}" id="view">${out.body}</div>${out.nav?navbar():''}<div class="toast" id="toast"></div>`;
+ scr.innerHTML=html;
+ if(out.after)out.after();
+ lastV=v;
+ renderDash();
+}
+
+/* ---------------- views ---------------- */
+const Views={
+login(){return{light:true,body:`<div class="login-bg">
+  <div style="text-align:center;margin-top:36px">
+   <svg width="96" height="80" viewBox="0 0 96 80"><path d="M48 4 6 38h10v38h64V38h10z" fill="none" stroke="#1a7a3a" stroke-width="6" stroke-linejoin="round"/><path d="M40 30v34M25.5 38.5l29 17M54.5 38.5l-29 17" stroke="#1a7a3a" stroke-width="5" stroke-linecap="round"/><path d="M66 58c-6-4-4-12 1-16 0 5 3 6 4 8 2-3 1-6 0-9 6 3 9 10 5 16-2 3-6 4-10 1z" fill="#f08a24"/></svg>
+   <div style="font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1;margin-top:8px">HVAC</div>
+   <div style="font-size:32px;font-weight:800;letter-spacing:-1px;color:var(--g7)">ProConnect</div>
+   <div class="muted" style="margin-top:6px;font-weight:500">Connect · Source · Get it done</div>
+  </div>
+  <div style="margin-top:auto">
+   <div class="card pad" style="background:rgba(255,255,255,.85)">
+    <div class="b" style="font-size:17px;margin-bottom:2px">Welcome back</div>
+    <div class="muted small">Sign in to manage your jobs and connect with suppliers.</div>
+    <label class="lbl">Email</label><input class="field" value="mike@coolbreezehvac.com">
+    <label class="lbl">Password</label><input class="field" type="password" value="password123">
+   </div>
+   <button class="btn" style="margin-top:14px" onclick="S.user='Mike';tabTo('home')">Sign in</button>
+   <button class="btn out" style="margin-top:10px" onclick="S.user='Mike';tabTo('home');toast('Account created · Cool Breeze HVAC')">Create account</button>
+   <div class="xs muted" style="text-align:center;margin-top:12px">Demo: just tap Sign in</div>
+  </div></div>`}},
+
+home(){const pend=S.rfqs.filter(r=>r.status==='Quoting').length;
+ return{nav:true,bar:appbar('HVAC ProConnect',{menu:1,right:`<span class="ab-btn" style="position:relative">${I.bell}${pend?'<span class="badge" style="right:-2px;top:0">'+pend+'</span>':''}</span>`}),body:`
+ <div class="hero"><div><h2>Good morning,<br>Mike!</h2><div class="muted small" style="margin-top:6px">Let's get your job done.</div></div>${P.condenser(84)}</div>
+ <div class="pad">
+  <div class="grid2">
+   <div class="card tile" onclick="tabTo('jobs')"><span style="color:var(--g7)">${I.jobs}</span>Material Lists</div>
+   <div class="card tile" onclick="tabTo('search')"><span style="color:var(--g7)">${I.search}</span>AI Parts Search</div>
+   <div class="card tile" onclick="tabTo('chat')"><span style="color:var(--g7)">${I.chat}</span>Supplier Chat${S.unread?`<span class="badge" style="top:10px;right:14px">${S.unread}</span>`:''}</div>
+   <div class="card tile" onclick="tabTo('orders')"><span style="color:var(--g7)">${I.orders}</span>My Orders</div>
+  </div>
+  ${S.rfqs.filter(r=>r.status==='Quoting').map(r=>{const n=Object.keys(r.quotes).length;return `<div class="card pad row" style="margin-top:12px;border-color:var(--g5);cursor:pointer" onclick="openCompare(${r.id})"><div class="thumb" style="background:var(--g1)">${I.inbox}</div><div style="flex:1"><div class="b">RFQ #${r.id} · ${job(r.jobId).name}</div><div class="small muted">${n} of ${r.sups.length} quotes received</div></div><span class="link">Compare</span></div>`}).join('')}
+  <div class="sec-h">Recent jobs <a onclick="tabTo('jobs')">See all ›</a></div>
+  ${S.jobs.slice(0,2).map(jobCard).join('')}
+ </div>`}},
+
+jobs(){return{nav:true,bar:appbar('My Jobs',{menu:1,right:`<button class="ab-btn" onclick="newJob()">${I.plus}</button>`}),body:`<div class="pad">
+ <div class="guide">${I.spark}<span><b>Start here:</b> open Smith Residence, review the material list and send it to suppliers.</span></div>
+ ${S.jobs.map(jobCard).join('')}
+ <button class="btn out" style="margin-top:6px" onclick="newJob()">${I.plus} New job</button></div>`}},
+
+job(){const j=job(S.cur);return{bar:appbar('Material List'),body:`<div class="pad">
+ <div class="b" style="margin:2px 2px 8px">Job information</div>
+ <div class="card row pad">${thumb(j.img,60)}<div><div class="b" style="font-size:15px">${j.name}</div><div class="small muted">${j.addr}</div><div class="xs muted" style="margin-top:2px">${j.desc}</div></div></div>
+ <div class="sec-h">Materials (${j.mats.length}) <a onclick="addMat()">+ Add</a></div>
+ <div class="card">${j.mats.length?j.mats.map((m,i)=>`<div class="list-item">${thumb(m.icon)}<div style="flex:1;min-width:0"><div class="row between"><div class="b">${m.name}</div><button class="muted" onclick="delMat(${i})">${I.x}</button></div>
+  <div class="xs ${m.pn?'muted':''}" style="${m.pn?'':'color:var(--amber);font-weight:600'}">${m.pn?m.pn+' · '+m.detail:m.detail}</div>
+  <div class="row between" style="margin-top:7px"><div class="qty"><button onclick="qty(${i},-1)">−</button><span>${m.qty}</span><button onclick="qty(${i},1)">+</button></div><span class="small muted">${m.unit}</span></div></div></div>`).join(''):`<div class="empty">No materials yet.<br><span class="link" onclick="addMat()">Add from catalog or AI search</span></div>`}</div>
+ <div class="row" style="margin-top:10px;gap:8px"><button class="btn out sm" style="flex:1" onclick="addMat()">${I.tag} Catalog</button><button class="btn out sm" style="flex:1" onclick="S.aiFor=S.cur;tabToKeep('search')">${I.camera} Photo / AI</button></div>
+ <label class="lbl">Message to suppliers</label>
+ <textarea class="field" id="msg" rows="2">${j.msg||'Please quote all materials and confirm availability.'}</textarea>
+ <button class="btn" style="margin-top:14px" ${j.mats.length?'':'disabled'} onclick="startRfq()">Select suppliers ${I.arrow}</button>
+ </div>`}},
+
+catalog(){return{bar:appbar('Add Material'),body:`<div class="pad">
+ <input class="field" placeholder="Search name or part number…" oninput="filterCat(this.value)" id="catq">
+ <div class="card" style="margin-top:12px" id="catlist">${catList('')}</div>
+ <div class="sec-h">Custom item</div>
+ <div class="card pad"><input class="field" id="cname" placeholder="Item name"><div class="row" style="margin-top:8px"><input class="field" id="cqty" type="number" value="1" style="width:90px"><select class="field" id="cunit"><option>Each</option><option>Feet</option><option>Box</option></select></div>
+ <button class="btn sm" style="margin-top:10px;width:100%" onclick="addCustom()">Add custom item</button></div></div>`}},
+
+suppliers(){const d=S.draft;return{bar:appbar('Select Suppliers'),body:`<div class="pad">
+ <input class="field" placeholder="Search suppliers…">
+ <div class="card" style="margin-top:12px">${SUP.map(s=>`<div class="list-item" style="cursor:pointer" onclick="togSup('${s.id}')">${supLogo(s)}<div style="flex:1"><div class="b">${s.name}</div><div class="xs muted">${s.type}</div><div class="xs muted">${s.branch}</div></div><span class="check ${d.sups.includes(s.id)?'on':''}">${d.sups.includes(s.id)?I.check:''}</span></div>`).join('')}</div>
+ <label class="lbl">Pickup or delivery</label>
+ <div class="seg"><button class="${d.ful==='Pickup'?'on':''}" onclick="S.draft.ful='Pickup';render()">Pickup</button><button class="${d.ful==='Delivery'?'on':''}" onclick="S.draft.ful='Delivery';render()">Delivery</button></div>
+ <label class="lbl">Needed by</label>
+ <div class="field row">${I.cal}<select style="border:0;outline:0;flex:1;background:none" onchange="S.draft.need=this.value">${['Tomorrow, Nov 28, 2026','Today, Nov 27, 2026','Mon, Dec 1, 2026'].map(o=>`<option ${d.need===o?'selected':''}>${o}</option>`).join('')}</select></div>
+ <label class="lbl">Additional instructions</label>
+ <input class="field" value="${d.note}" oninput="S.draft.note=this.value">
+ <button class="btn" style="margin-top:16px" ${d.sups.length?'':'disabled'} onclick="go('review')">Review RFQ ${I.arrow}</button></div>`}},
+
+review(){const d=S.draft,j=job(d.jobId);return{bar:appbar('Review RFQ'),body:`<div class="pad">
+ <div class="chip" style="width:100%;justify-content:center;padding:10px;font-size:13px">${I.check.replace('#fff','#1a7a3a')} Ready to send</div>
+ <div class="card pad" style="margin-top:12px"><div class="row between"><span class="b">Job</span><span>${j.name}</span></div></div>
+ <div class="sec-h">Materials (${d.mats.length})</div>
+ <div class="card">${d.mats.map(m=>`<div class="list-item" style="padding:9px 12px">${thumb(m.icon,34)}<div style="flex:1">${m.name}${m.pn?'':' <span class="chip amber" style="font-size:9.5px">PN to confirm</span>'}</div><span class="small muted">${m.qty} ${m.unit}</span></div>`).join('')}</div>
+ <div class="sec-h">Suppliers (${d.sups.length})</div>
+ <div class="card">${d.sups.map(id=>{const s=sup(id);return `<div class="list-item" style="padding:9px 12px">${supLogo(s,30)}<div>${s.name}</div></div>`}).join('')}</div>
+ <div class="card pad" style="margin-top:12px"><div class="row between small"><span class="b">Fulfillment</span><span>${d.ful} · ${d.need}</span></div><div class="small muted" style="margin-top:6px">“${d.note}”</div></div>
+ <button class="btn" style="margin-top:16px" id="sendBtn" onclick="sendRfq()">${I.send} Send RFQ</button></div>`}},
+
+sent(){const r=rfq(S.lastRfq);return{light:true,body:`<div class="pad" style="text-align:center;padding-top:70px">
+ <div style="width:120px;height:120px;border-radius:50%;background:var(--g5);display:grid;place-items:center;margin:0 auto;box-shadow:0 0 0 14px var(--g1)"><svg width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+ <h2 style="font-size:26px;margin-top:28px;letter-spacing:-.5px">RFQ sent!</h2>
+ <div class="muted" style="margin-top:8px">Your material request has been sent to ${r.sups.length} suppliers.</div>
+ <div class="card pad" style="margin:24px 20px 0;background:var(--bg)"><div class="small muted">RFQ number</div><div class="b" style="font-size:22px">#${r.id}</div></div>
+ <div class="guide" style="margin:18px 0 0;text-align:left">${I.spark}<span>Look at the <b>supplier dashboard</b> on the right: RFQ #${r.id} just arrived. Quotes start coming back in a few seconds.</span></div>
+ <div style="padding:20px 6px 0"><button class="btn" onclick="openCompare(${r.id})">View status</button><button class="btn out" style="margin-top:10px" onclick="tabTo('jobs')">Back to jobs</button></div></div>`}},
+
+compare(){const r=rfq(S.cur);const j=job(r.jobId);const ids=r.sups;const totals=ids.map(id=>total(r,id));const valid=totals.filter(t=>t!=null);const best=valid.length?Math.min(...valid):null;const sel=S.compareSel;
+ return{bar:appbar('Compare Quotes'),body:`<div class="pad">
+ <div class="row between"><div><div class="b">RFQ #${r.id}</div><div class="xs muted">${j.name} · ${r.mats.length} items · ${r.ful}</div></div><span class="chip ${r.status==='Ordered'?'':'amber'}">${r.status==='Ordered'?'Ordered':valid.length+'/'+ids.length+' quoted'}</span></div>
+ <div class="row" style="gap:7px;margin-top:12px;align-items:stretch">${ids.map((id,k)=>{const s=sup(id),t=totals[k],q=r.quotes[id];return `<div class="qcol ${t!=null&&t===best?'best':''} ${sel===id?'sel':''}">${supLogo(s,32).replace('class="sup-logo"','class="sup-logo" style="margin:0 auto 6px;background:'+s.color+'"')}<div class="xs b" style="min-height:30px;line-height:1.25">${s.name}</div>
+  ${t==null?`<div style="padding:14px 0"><div class="spin dk" style="margin:0 auto"></div><div class="xs muted" style="margin-top:8px">Waiting</div></div>`:`<div class="b" style="font-size:19px;margin-top:6px">${money(t)}</div><div class="xs muted" style="margin-top:4px">Available</div><div class="xs b" style="color:${q.avail==='Today'?'var(--g7)':'var(--amber)'}">${q.avail}</div>
+  ${r.status==='Ordered'?(r.accepted===id?'<div class="chip" style="margin-top:8px">Accepted</div>':''):`<button class="btn sm" style="width:100%;margin-top:8px;padding:7px;${sel===id?'':'background:#fff;color:var(--g8);border:1.5px solid var(--g6)'}" onclick="S.compareSel='${id}';render()">${sel===id?'Selected':'Select'}</button>`}`}</div>`}).join('')}</div>
+ ${valid.length?`<div class="sec-h">Line items</div><div class="card" style="overflow:hidden"><table><tr><th style="padding:8px">Item</th>${ids.map(id=>`<th style="padding:8px;text-align:right">${sup(id).ini}</th>`).join('')}</tr>${r.mats.map((m,i)=>`<tr><td style="padding:8px;font-size:12px">${m.name}<div class="xs muted">${m.qty} ${m.unit}</div></td>${ids.map(id=>{const q=r.quotes[id];return `<td style="padding:8px;text-align:right;font-size:12px">${q?money(q.lines[i]):'–'}</td>`}).join('')}</tr>`).join('')}</table></div>`:''}
+ ${ids.filter(id=>r.quotes[id]&&r.quotes[id].note).map(id=>`<div class="card pad small" style="margin-top:8px"><b>${sup(id).name}:</b> <span class="muted">${r.quotes[id].note}</span></div>`).join('')}
+ ${best!=null?`<div class="card pad row between" style="margin-top:12px"><span class="b">Best price</span><span class="b" style="font-size:22px;color:var(--g7)">${money(best)}</span></div>`:''}
+ ${r.status==='Ordered'?`<button class="btn out" style="margin-top:12px" onclick="tabTo('orders')">View order</button>`:`<button class="btn" style="margin-top:12px" ${sel&&r.quotes[sel]?'':'disabled'} onclick="acceptQuote()">Accept quote ${I.arrow}</button>`}
+ ${valid.length?`<button class="btn out" style="margin-top:10px" onclick="openChat('${r.id}-${sel||ids.find(id=>r.quotes[id])}')">${I.chat} Message supplier</button>`:''}
+ </div>`}},
+
+chat(){const keys=Object.keys(S.chats);return{nav:true,bar:appbar('Supplier Chat',{menu:1}),body:`<div class="pad">${keys.length?`<div class="card">${keys.map(k=>{const [rid,sid]=k.split('-');const s=sup(sid);const last=S.chats[k][S.chats[k].length-1];return `<div class="list-item" style="cursor:pointer" onclick="openChat('${k}')">${supLogo(s,44)}<div style="flex:1;min-width:0"><div class="row between"><span class="b">${s.name}</span><span class="xs muted">${last.at}</span></div><div class="xs muted">RFQ #${rid} · ${job(rfq(+rid).jobId).name}</div><div class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">${last.f==='me'?'You: ':''}${last.t}</div></div></div>`}).join('')}</div>`:'<div class="empty">No conversations yet.</div>'}</div>`}},
+
+thread(){const k=S.chatKey;const [rid,sid]=k.split('-');const s=sup(sid);const msgs=S.chats[k]||[];
+ return{bar:appbar('Supplier Chat'),body:`<div style="display:flex;flex-direction:column;min-height:100%">
+ <div class="row pad" style="background:#fff;border-bottom:1px solid var(--line)">${supLogo(s,40)}<div><div class="b">${s.name}</div><div class="xs" style="color:var(--g6);font-weight:600">● Online · RFQ #${rid}</div></div></div>
+ <div class="pad" style="flex:1" id="msgs">${msgs.map(m=>`<div class="bubble ${m.f}">${m.t}</div><div class="time" style="text-align:${m.f==='me'?'right':'left'}">${m.at}</div>`).join('')}</div>
+ <div class="row" style="padding:10px 12px;background:#fff;border-top:1px solid var(--line);position:sticky;bottom:0"><input class="field" id="chatin" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendChat()"><button class="muted">${I.clip}</button><button style="width:40px;height:40px;border-radius:50%;background:var(--g6);color:#fff;display:grid;place-items:center;flex:none" onclick="sendChat()">${I.send}</button></div></div>`,
+ after(){const v=$('#view');v.scrollTop=v.scrollHeight}}},
+
+orders(){return{nav:true,bar:appbar('My Orders',{menu:1}),body:`<div class="pad">${S.orders.slice().reverse().map(o=>{const s=sup(o.sup);const r=rfq(o.rfq);const steps=['RFQ sent','Quote received','Quote accepted',o.ful==='Pickup'?'Ready for pickup':'Out for delivery'];
+ return `<div class="card pad" style="margin-bottom:12px"><div class="row between"><div><div class="b" style="font-size:16px">PO #${o.po}</div><div class="small muted">${s.name} · ${job(r.jobId).name}</div></div><span class="chip ${o.status>=3?'':'blue'}">${o.status>=3?(o.ful==='Pickup'?'Ready':'Shipped'):'Confirmed'}</span></div>
+ <div class="row small" style="margin:10px 0 14px;gap:6px">${I.cal}<span>${o.ful}: ${r.need}</span><span style="margin-left:auto" class="b">${money(o.total)}</span></div>
+ <div class="tl">${steps.map((st,i)=>`<div class="st ${i<=o.status?'done':''}"><i>${i<=o.status?I.check:''}</i><div class="small b">${st}</div><div class="xs muted">${o.times[i]||'Pending'}</div></div>`).join('')}</div></div>`}).join('')}</div>`}},
+
+search(){const a=S.ai;const samples=['txv','cap','condenser'];return{nav:!S.aiFor,bar:appbar('AI Parts Search',S.aiFor?{}:{menu:1}),body:`<div class="pad">
+ <div class="seg" style="background:#fff;border:1px solid var(--line)">${[['photo','Photo',I.camera],['search','Part #',I.search],['model','By model',I.tag]].map(([k,l,ic])=>`<button class="${a.mode===k?'on':''}" onclick="S.ai.mode='${k}';S.ai.state='idle';render()" style="display:flex;gap:6px;justify-content:center;align-items:center">${ic.replace('width="20"','width="16"').replace('width="23"','width="16"')}${l}</button>`).join('')}</div>
+ ${a.mode==='photo'?`
+  <div class="scan" style="margin-top:12px"><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>${P[samples[a.sample]](140)}${a.state==='run'?'<div class="beam"></div>':''}</div>
+  <div class="small muted" style="text-align:center;margin:10px 0">Take a photo or upload · or try a sample:</div>
+  <div class="samples">${samples.map((s,i)=>`<button class="${a.sample===i?'on':''}" onclick="S.ai.sample=${i};S.ai.state='idle';render()">${P[s](60)}</button>`).join('')}</div>`:
+ `<label class="lbl">${a.mode==='model'?'Equipment model number (from the nameplate)':'Part number or description'}</label>
+  <input class="field" id="aiq" value="${a.q||(a.mode==='model'?'CA-5T-410-AC':'45/5 capacitor')}">
+  <div class="xs muted" style="margin-top:6px">${a.mode==='model'?'AI returns the common replacement parts for that unit.':'Matches part numbers, cross-references and plain-language descriptions.'}</div>`}
+ ${a.state!=='done'?`<button class="btn" style="margin-top:14px" onclick="runAi()">${a.state==='run'?'<span class="spin"></span> Analyzing…':I.spark+' Find parts with AI'}</button>`:''}
+ ${a.state==='done'?aiResults():''}
+ </div>`}}
+};
+function tabToKeep(t){S.tab=t;S.stack.push(t);S.ai.state='idle';render()}
+function jobCard(j){const chip=j.status==='Ordered'?'':j.status==='Draft'?'grey':j.status==='Quoting'?'blue':'amber';
+ return `<div class="card row" style="padding:10px;margin-bottom:10px;cursor:pointer" onclick="S.cur='${j.id}';go('job')">${thumb(j.img,64)}<div style="flex:1"><div class="b" style="font-size:15px">${j.name}</div><div class="small muted">${j.desc}</div><div class="row" style="margin-top:6px;gap:6px"><span class="chip ${chip}">${j.status}</span><span class="xs muted">${j.mats.length} items</span></div></div><span class="muted">${I.back.replace('m15 18-6-6 6-6','m9 18 6-6-6-6')}</span></div>`}
+
+/* ---------------- actions ---------------- */
+function qty(i,d){const m=job(S.cur).mats[i];m.qty=Math.max(1,m.qty+d*(m.unit==='Feet'?(d>0?1:1):1));render()}
+function delMat(i){job(S.cur).mats.splice(i,1);render()}
+function addMat(){go('catalog')}
+function catList(q){q=q.toLowerCase();return CATALOG.filter(c=>!q||c.name.toLowerCase().includes(q)||c.pn.toLowerCase().includes(q)).map(c=>`<div class="list-item">${thumb(c.icon,44)}<div style="flex:1"><div class="b">${c.name}</div><div class="xs muted">${c.pn} · ${c.detail}</div></div><button class="btn sm" onclick="pickCat('${c.pn}')">Add</button></div>`).join('')||'<div class="empty">No match. Try AI search.</div>'}
+function filterCat(q){$('#catlist').innerHTML=catList(q)}
+function pickCat(pn,fromAi){const c=CATALOG.find(x=>x.pn===pn);const j=job(S.aiFor||S.cur||'j1');const ex=j.mats.find(m=>m.name===c.name&&!m.pn);
+ if(ex){ex.pn=c.pn;ex.detail=c.detail}else j.mats.push({name:c.name,detail:c.detail,pn:c.pn,icon:c.icon,qty:1,unit:c.unit});
+ if(j.status==='Draft')j.status='Materials pending';
+ S.cur=j.id;
+ if(fromAi){S.aiFor=null;S.tab='jobs';S.stack=['jobs','job'];render();toast(ex?`Part number confirmed: ${c.pn}`:`${c.name} added to ${j.name}`)}
+ else{back();toast(`${c.name} added`)}}
+function addCustom(){const n=$('#cname').value.trim();if(!n)return;job(S.cur).mats.push({name:n,detail:'Custom material',pn:'',icon:'elbow',qty:+$('#cqty').value||1,unit:$('#cunit').value});back();toast('Custom item added')}
+function newJob(){const id='j'+(S.jobs.length+1);S.jobs.unshift({id,name:'New Job '+(S.jobs.length+1),addr:'Add address',desc:'New installation',status:'Draft',img:'condenser',mats:[]});S.cur=id;go('job')}
+function startRfq(){const j=job(S.cur);j.msg=$('#msg').value;S.draft={jobId:j.id,mats:j.mats.map(m=>({...m})),sups:['pac','wst','sum'],ful:'Pickup',need:'Tomorrow, Nov 28, 2026',note:j.msg};go('suppliers')}
+function togSup(id){const a=S.draft.sups;const i=a.indexOf(id);i>-1?a.splice(i,1):a.push(id);render()}
+function sendRfq(){const b=$('#sendBtn');b.innerHTML='<span class="spin"></span> Sending…';b.disabled=true;
+ setTimeout(()=>{const d=S.draft;const r={id:nextRfq++,jobId:d.jobId,mats:d.mats,sups:[...d.sups],ful:d.ful,need:d.need.split(', ').slice(1).join(', '),note:d.note,status:'Quoting',sent:nowD(),quotes:{},accepted:null,isNew:true};
+  S.rfqs.push(r);job(d.jobId).status='Quoting';S.lastRfq=r.id;S.compareSel=null;S.stack=['jobs','sent'];render();
+  const prices={pac:[1.03,0.97,1.0],wst:[1.06,1.0,0.98],sum:[0.98,0.95,1.04],cap:[1.1,1.05,1.0]};
+  const auto=r.sups.filter(id=>id!==S.dash.as);
+  auto.forEach((id,k)=>setTimeout(()=>{if(r.quotes[id]||r.status!=='Quoting')return;
+   r.quotes[id]={lines:r.mats.map((m,i)=>{const c=CATALOG.find(x=>x.name===m.name);const base=c?c.price:12;return Math.round(base*prices[id][i%3]*100)/100}),avail:k%2?'Tomorrow':'Today',note:id==='wst'?'TXV part number confirmed for Carrier 5-ton.':'',at:nowD()};
+   onQuote(r,id)},3500+k*3000));
+ },900)}
+function onQuote(r,id){
+ if(S.stack[S.stack.length-1]==='compare'&&S.cur===r.id)render();else{render();toast(`${I.inbox.replace('currentColor','#5ff08d')} New quote from ${sup(id).name} · RFQ #${r.id}`)}
+ if(!S.chats[r.id+'-'+id]&&id==='wst'){S.chats[r.id+'-'+id]=[{f:'them',t:'Quote sent. We can provide the TXV valve; confirm it is for the Carrier 5-ton unit?',at:nowT()}];S.unread++;render()}
+}
+function openCompare(id){S.cur=id;S.compareSel=null;S.tab='jobs';S.stack=['jobs','compare'];render()}
+function acceptQuote(){const r=rfq(S.cur);const id=S.compareSel;r.status='Ordered';r.accepted=id;job(r.jobId).status='Ordered';
+ const o={po:nextPo++,rfq:r.id,sup:id,total:total(r,id),status:2,times:[r.sent,r.quotes[id].at,nowD()],ful:r.ful};S.orders.push(o);
+ S.tab='orders';S.stack=['orders'];render();toast(`PO #${o.po} sent to ${sup(id).name}`);
+ if(id!==S.dash.as)setTimeout(()=>{o.status=3;o.times[3]=nowD();render();toast(`PO #${o.po} is ${o.ful==='Pickup'?'ready for pickup':'out for delivery'}`)},6000)}
+function openChat(k){S.chatKey=k;if(!S.chats[k])S.chats[k]=[];S.unread=0;S.tab='chat';S.stack=['chat','thread'];render()}
+function sendChat(){const v=$('#chatin').value.trim();if(!v)return;const k=S.chatKey;S.chats[k].push({f:'me',t:v,at:nowT()});render();
+ const sid=k.split('-')[1];if(sid!==S.dash.as)setTimeout(()=>{S.chats[k].push({f:'them',t:'Got it. I will confirm and send the final quote shortly.',at:nowT()});if(S.stack[S.stack.length-1]!=='thread')S.unread++;render()},2200)}
+function runAi(){const a=S.ai;if(a.mode!=='photo'){const el=$('#aiq');a.q=el?el.value:a.q}a.state='run';render();setTimeout(()=>{a.state='done';render()},1800)}
+function aiResults(){const a=S.ai;let res,title,ocr='';
+ if(a.mode==='photo'){const s=[['txv','Thermostatic expansion valve (TXV)','Brass body, flare connections, external equalizer. Nameplate reads “R-410A · 5 TON”.',[['TXV-410-5T',94],['FD-038-BF',41]]],['cap','Dual run capacitor','Round can, 3 terminals. Label reads “45+5 MFD 440 VAC”.',[['CAP-455-440',97]]],['condenser','Condensing unit, 5 ton','Model plate partially visible. Showing common replacement parts.',[['CAP-455-440',82],['TXV-410-5T',76],['FD-038-BF',70]]]][a.sample];title=s[1];ocr=s[2];res=s[3]}
+ else if(a.mode==='model'){title='Model '+(a.q||'CA-5T-410-AC')+' · 5-ton split AC, R-410A';ocr='Common replacement parts for this unit:';res=[['CAP-455-440',91],['TXV-410-5T',88],['FD-038-BF',84],['TS-WIFI-22',60]]}
+ else{const q=(a.q||'').toLowerCase();res=CATALOG.filter(c=>c.name.toLowerCase().split(/\W+/).some(w=>w.length>2&&q.includes(w))||c.pn.toLowerCase().includes(q)||c.detail.toLowerCase().includes(q)||(q.includes('45')&&c.icon==='cap')).map(c=>[c.pn,90]);if(!res.length)res=[['CAP-455-440',72]];title='Matches for “'+a.q+'”'}
+ return `<div class="card pad ai-card" style="margin-top:14px"><div class="row" style="color:var(--g7)">${I.spark}<span class="b">AI identified</span></div><div class="b" style="margin-top:6px;font-size:15px">${title}</div>${ocr?`<div class="small muted" style="margin-top:4px">${ocr}</div>`:''}</div>
+ <div class="sec-h">Suggested parts</div><div class="card">${res.map(([pn,c])=>{const p=CATALOG.find(x=>x.pn===pn);return `<div class="list-item">${thumb(p.icon,44)}<div style="flex:1"><div class="b">${p.name}</div><div class="xs muted">${p.pn}</div><div class="row" style="gap:6px;margin-top:5px"><div class="conf" style="flex:1"><b style="width:${c}%"></b></div><span class="xs b">${c}%</span></div></div><button class="btn sm" onclick="pickCat('${pn}',true)">Add</button></div>`}).join('')}</div>
+ <div class="xs muted" style="margin:10px 2px">AI suggests, you confirm. The contractor always approves the part number before it goes to suppliers.</div>
+ <button class="btn out" onclick="S.ai.state='idle';render()">Search again</button>`}
+
+/* ---------------- supplier dashboard ---------------- */
+function renderDash(){const D=S.dash;const dk=D.view+D.open+D.as;const me=sup(D.as);const mine=S.rfqs.filter(r=>r.sups.includes(D.as));const newC=mine.filter(r=>r.status==='Quoting'&&!r.quotes[D.as]).length;const myOrders=S.orders.filter(o=>o.sup===D.as);const myChats=Object.keys(S.chats).filter(k=>k.endsWith('-'+D.as));
+ const nav=[['inbox','RFQ inbox',I.inbox,newC],['orders','Orders',I.box,myOrders.filter(o=>o.status<3).length],['chat','Messages',I.chat.replace(/23/g,'18'),0],['catalog','Catalog',I.grid,0]];
+ let main='';
+ if(D.view==='inbox'&&D.open){main=dashRfq(rfq(D.open))}
+ else if(D.view==='inbox'){const won=myOrders.reduce((a,o)=>a+o.total,0);const quoted=mine.filter(r=>r.quotes[D.as]).length;
+  main=`<div class="row between"><div><h2>RFQ inbox</h2><div class="muted small">Material requests from contractors · ${me.name}, ${me.branch}</div></div><span class="chip">● Live</span></div>
+  <div class="kpis"><div class="card kpi"><div class="small muted">New requests</div><div class="v" style="color:${newC?'var(--amber)':'inherit'}">${newC}</div></div><div class="card kpi"><div class="small muted">Quotes sent</div><div class="v">${quoted}</div></div><div class="card kpi"><div class="small muted">Orders won</div><div class="v">${myOrders.length}</div></div><div class="card kpi"><div class="small muted">Won value</div><div class="v">${money(won)}</div></div></div>
+  ${!S.rfqs.some(r=>r.isNew)?`<div class="guide">${I.spark}<span>Nothing new yet. On the phone: <b>Jobs → Smith Residence → Select suppliers → Send RFQ</b>. It shows up here instantly.</span></div>`:''}
+  <div class="card" style="overflow:hidden"><table><tr><th>RFQ</th><th>Contractor / job</th><th>Items</th><th>Need by</th><th>Status</th><th></th></tr>
+  ${mine.slice().reverse().map(r=>{const q=r.quotes[D.as];const st=r.status==='Ordered'?(r.accepted===D.as?['Won','']:['Closed','grey']):q?['Quoted','blue']:['New','amber'];
+   return `<tr class="click ${st[0]==='New'?'new':''}" onclick="S.dash.open=${r.id};renderDash()"><td class="b">#${r.id}</td><td><div class="b">Cool Breeze HVAC</div><div class="xs muted">${job(r.jobId).name}</div></td><td>${r.mats.length}</td><td>${r.ful} · ${r.need}</td><td><span class="chip ${st[1]}">${st[0]}</span></td><td class="link">${st[0]==='New'?'Quote ›':'View ›'}</td></tr>`}).join('')||`<tr><td colspan="6" class="empty">No RFQs yet</td></tr>`}
+  </table></div>`}
+ else if(D.view==='orders'){main=`<h2>Orders</h2><div class="muted small" style="margin-bottom:16px">Purchase orders from accepted quotes</div><div class="card" style="overflow:hidden"><table><tr><th>PO</th><th>Job</th><th>Total</th><th>Fulfillment</th><th>Status</th><th></th></tr>${myOrders.slice().reverse().map(o=>{const r=rfq(o.rfq);return `<tr><td class="b">#${o.po}</td><td>${job(r.jobId).name}<div class="xs muted">RFQ #${r.id}</div></td><td class="b">${money(o.total)}</td><td>${o.ful} · ${r.need}</td><td><span class="chip ${o.status>=3?'':'blue'}">${o.status>=3?(o.ful==='Pickup'?'Ready for pickup':'Out for delivery'):'Confirmed'}</span></td><td>${o.status<3?`<button class="btn sm" onclick="markReady(${o.po})">Mark ${o.ful==='Pickup'?'ready':'shipped'}</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No orders yet. Win one by quoting an RFQ.</td></tr>'}</table></div>`}
+ else if(D.view==='chat'){const k=D.chat&&myChats.includes(D.chat)?D.chat:myChats[0];
+  main=`<h2>Messages</h2><div class="muted small" style="margin-bottom:16px">Conversations with contractors, per RFQ</div>${myChats.length?`<div class="card" style="display:grid;grid-template-columns:220px 1fr;min-height:420px;overflow:hidden"><div style="border-right:1px solid var(--line)">${myChats.map(c=>`<div class="list-item" style="cursor:pointer;${c===k?'background:var(--g0)':''}" onclick="S.dash.chat='${c}';renderDash()"><div><div class="b small">Cool Breeze HVAC</div><div class="xs muted">RFQ #${c.split('-')[0]}</div></div></div>`).join('')}</div>
+  <div style="display:flex;flex-direction:column"><div class="pad" style="flex:1;background:var(--bg)">${S.chats[k].map(m=>`<div class="bubble ${m.f==='me'?'them':'me'}">${m.t}</div><div class="time" style="text-align:${m.f==='me'?'left':'right'}">${m.f==='me'?'Mike · ':''}${m.at}</div>`).join('')}</div><div class="row pad" style="border-top:1px solid var(--line)"><input class="field" id="dchat" placeholder="Reply to Mike…" onkeydown="if(event.key==='Enter')dashChat('${k}')"><button class="btn sm" onclick="dashChat('${k}')">Send</button></div></div></div>`:'<div class="card empty">No messages yet. Open an RFQ and message the contractor.</div>'}`}
+ else{main=`<h2>Catalog</h2><div class="muted small" style="margin-bottom:16px">Your products and list prices. AI search matches contractor photos and model numbers against this.</div><div class="card" style="overflow:hidden"><table><tr><th></th><th>Product</th><th>Part #</th><th>Unit</th><th style="text-align:right">List price</th><th>Stock</th></tr>${CATALOG.map((c,i)=>`<tr><td style="width:56px">${thumb(c.icon,36)}</td><td><div class="b">${c.name}</div><div class="xs muted">${c.detail}</div></td><td>${c.pn}</td><td>${c.unit}</td><td style="text-align:right" class="b">${money(c.price)}</td><td><span class="chip ${i===2?'amber':''}">${i===2?'Low':'In stock'}</span></td></tr>`).join('')}</table></div>`}
+ $('#dash').innerHTML=`<div class="side"><div class="logo"><svg width="24" height="24" viewBox="0 0 32 32"><path d="M16 3 3 13v2h3v13h20V15h3v-2z" fill="#2aa556"/><path d="M16 10v13M10.4 13.2l11.2 6.6M21.6 13.2l-11.2 6.6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>Supplier Portal</div>
+ ${nav.map(([k,l,ic,c])=>`<button class="${D.view===k?'on':''}" onclick="S.dash.view='${k}';S.dash.open=null;renderDash()">${ic}${l}${c?`<span class="cnt">${c}</span>`:''}</button>`).join('')}
+ <div class="who">Signed in as<select onchange="S.dash.as=this.value;S.dash.open=null;renderDash()">${SUP.map(s=>`<option value="${s.id}" ${s.id===D.as?'selected':''}>${s.name}</option>`).join('')}</select><div style="margin-top:6px;opacity:.7;font-size:11px">Switch supplier to see each one's view</div></div></div>
+ <div class="main ${dk!==lastD?'fade':''}">${main}</div>`;lastD=dk}
+function dashRfq(r){const D=S.dash;const q=r.quotes[D.as];const locked=!!q||r.status!=='Quoting';const j=job(r.jobId);
+ return `<button class="link" onclick="S.dash.open=null;renderDash()">‹ Back to inbox</button>
+ <div class="row between" style="margin-top:10px"><div><h2>RFQ #${r.id} · ${j.name}</h2><div class="muted small">Cool Breeze HVAC (Mike) · ${j.addr} · sent ${r.sent}</div></div>${r.status==='Ordered'?`<span class="chip ${r.accepted===D.as?'':'grey'}">${r.accepted===D.as?'Won · PO created':'Awarded to another supplier'}</span>`:q?'<span class="chip blue">Quote sent</span>':'<span class="chip amber">Awaiting your quote</span>'}</div>
+ <div class="grid2" style="grid-template-columns:repeat(3,1fr);margin:16px 0"><div class="card pad"><div class="xs muted">Fulfillment</div><div class="b">${r.ful}</div></div><div class="card pad"><div class="xs muted">Needed by</div><div class="b">${r.need}</div></div><div class="card pad"><div class="xs muted">Contractor note</div><div class="small">${r.note}</div></div></div>
+ <div class="card" style="overflow:hidden"><table><tr><th></th><th>Item</th><th>Part #</th><th>Qty</th><th style="text-align:right">Unit price</th><th style="text-align:right">Line total</th></tr>
+ ${r.mats.map((m,i)=>{const c=CATALOG.find(x=>x.name===m.name);const def=q?q.lines[i]:(c?c.price:'');return `<tr><td style="width:56px">${thumb(m.icon,36)}</td><td><div class="b">${m.name}</div><div class="xs muted">${m.detail}</div></td><td>${m.pn||'<span class="chip amber">To confirm</span>'}</td><td>${m.qty} ${m.unit}</td><td style="text-align:right">${locked?money(def):`<input class="price-in" type="number" step="0.01" value="${def}" data-i="${i}" oninput="dashTotal(${r.id})">`}</td><td style="text-align:right" class="b" id="lt${i}">${def!==''?money(def*m.qty):'–'}</td></tr>`}).join('')}
+ <tr><td colspan="5" style="text-align:right" class="b">Quote total</td><td style="text-align:right;font-size:18px" class="b" id="qtot">${money(r.mats.reduce((a,m,i)=>{const c=CATALOG.find(x=>x.name===m.name);return a+(q?q.lines[i]:(c?c.price:0))*m.qty},0))}</td></tr></table></div>
+ ${locked?(q?`<div class="card pad small" style="margin-top:12px"><b>Availability:</b> ${q.avail}${q.note?` · <b>Note:</b> ${q.note}`:''}</div>`:''):`<div class="grid2" style="margin-top:14px"><div><label class="lbl">Availability</label><select class="field" id="qav"><option>Today</option><option>Tomorrow</option><option>2–3 days</option></select></div><div><label class="lbl">Note to contractor</label><input class="field" id="qnote" placeholder="e.g. TXV confirmed for Carrier 5-ton"></div></div>
+ <div class="row" style="margin-top:16px;gap:10px"><button class="btn" style="width:auto;padding:12px 22px" onclick="submitQuote(${r.id})">${I.send} Submit quote</button><button class="btn out" style="width:auto;padding:12px 22px" onclick="dashOpenChat(${r.id})">${I.chat.replace(/23/g,'18')} Message contractor</button></div>`}`}
+function dashTotal(id){const r=rfq(id);let t=0;document.querySelectorAll('.price-in').forEach(el=>{const i=+el.dataset.i;const v=parseFloat(el.value)||0;t+=v*r.mats[i].qty;$('#lt'+i).textContent=money(v*r.mats[i].qty)});$('#qtot').textContent=money(t)}
+function submitQuote(id){const r=rfq(id);const D=S.dash;const lines=[...document.querySelectorAll('.price-in')].map(el=>parseFloat(el.value)||0);r.quotes[D.as]={lines,avail:$('#qav').value,note:$('#qnote').value,at:nowD()};onQuote(r,D.as)}
+function dashOpenChat(id){const k=id+'-'+S.dash.as;if(!S.chats[k])S.chats[k]=[{f:'them',t:'Hi Mike, looking at RFQ #'+id+' now.',at:nowT()}];S.unread++;S.dash.view='chat';S.dash.chat=k;render();toast('New message from '+sup(S.dash.as).name)}
+function dashChat(k){const v=$('#dchat').value.trim();if(!v)return;S.chats[k].push({f:'them',t:v,at:nowT()});if(S.stack[S.stack.length-1]!=='thread'||S.chatKey!==k)S.unread++;render();if(!(S.stack[S.stack.length-1]==='thread'&&S.chatKey===k))toast('New message from '+sup(k.split('-')[1]).name)}
+function markReady(po){const o=S.orders.find(x=>x.po===po);o.status=3;o.times[3]=nowD();render();toast(`PO #${po} is ${o.ful==='Pickup'?'ready for pickup':'out for delivery'}`)}
+
+/* tabs on small screens */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#colApp').classList.toggle('hide',b.dataset.tab!=='app');$('#colDash').classList.toggle('hide',b.dataset.tab!=='dash')});
+if(matchMedia('(max-width:1100px)').matches)$('#colDash').classList.add('hide');
+render();
+</script>
+</body>
+</html>
